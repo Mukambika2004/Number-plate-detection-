@@ -1,0 +1,104 @@
+<html>
+<head>
+<title>main.py</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cc7832;}
+.s1 { color: #a9b7c6;}
+.s2 { color: #6a8759;}
+.s3 { color: #808080;}
+.s4 { color: #6897bb;}
+</style>
+</head>
+<body bgcolor="#2b2b2b">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+main.py</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">numpy </span><span class="s0">as </span><span class="s1">np</span>
+<span class="s0">import </span><span class="s1">cv2</span>
+<span class="s0">import </span><span class="s1">imutils</span>
+<span class="s0">import </span><span class="s1">pytesseract</span>
+
+<span class="s1">pytesseract.pytesseract.tesseract_cmd = </span><span class="s2">r&quot;C:\Program Files\Tesseract-OCR\tesseract.exe&quot;</span>
+
+<span class="s3"># Read the image file</span>
+<span class="s1">image = cv2.imread(</span><span class="s2">'test Images/t30.jpeg'</span><span class="s1">)</span>
+
+<span class="s3"># Resize the image - change width to 500</span>
+<span class="s1">image = imutils.resize(image</span><span class="s0">, </span><span class="s1">width=</span><span class="s4">500</span><span class="s1">)</span>
+
+<span class="s3"># Display the original image</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;Original Image&quot;</span><span class="s0">, </span><span class="s1">image)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># RGB to Gray scale conversion</span>
+<span class="s1">gray = cv2.cvtColor(image</span><span class="s0">, </span><span class="s1">cv2.COLOR_BGR2GRAY)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;1 - Grayscale Conversion&quot;</span><span class="s0">, </span><span class="s1">gray)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># Noise removal with iterative bilateral filter(removes noise while preserving edges)</span>
+<span class="s1">gray = cv2.bilateralFilter(gray</span><span class="s0">, </span><span class="s4">12</span><span class="s0">, </span><span class="s4">17</span><span class="s0">, </span><span class="s4">17</span><span class="s1">)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;2 - Bilateral Filter&quot;</span><span class="s0">, </span><span class="s1">gray)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># Find Edges of the grayscale image</span>
+<span class="s1">edged = cv2.Canny(gray</span><span class="s0">, </span><span class="s4">170</span><span class="s0">, </span><span class="s4">200</span><span class="s1">)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;3 - Canny Edges&quot;</span><span class="s0">, </span><span class="s1">edged)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># Find contours based on Edges</span>
+<span class="s1">cnts</span><span class="s0">, </span><span class="s1">new = cv2.findContours(edged.copy()</span><span class="s0">, </span><span class="s1">cv2.RETR_LIST</span><span class="s0">, </span><span class="s1">cv2.CHAIN_APPROX_SIMPLE)</span>
+
+<span class="s3"># Create copy of original image to draw all contours</span>
+<span class="s1">img1 = image.copy()</span>
+<span class="s1">cv2.drawContours(img1</span><span class="s0">, </span><span class="s1">cnts</span><span class="s0">, </span><span class="s1">-</span><span class="s4">1</span><span class="s0">, </span><span class="s1">(</span><span class="s4">0</span><span class="s0">, </span><span class="s4">255</span><span class="s0">, </span><span class="s4">0</span><span class="s1">)</span><span class="s0">, </span><span class="s4">3</span><span class="s1">)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;4- All Contours&quot;</span><span class="s0">, </span><span class="s1">img1)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># sort contours based on their area keeping minimum required area as '30'</span>
+<span class="s1">cnts = sorted(cnts</span><span class="s0">, </span><span class="s1">key=cv2.contourArea</span><span class="s0">, </span><span class="s1">reverse=</span><span class="s0">True</span><span class="s1">)[:</span><span class="s4">30</span><span class="s1">]</span>
+<span class="s1">NumberPlateCnt = </span><span class="s0">None  </span><span class="s3"># we currently have no Number plate contour</span>
+
+<span class="s3"># Top 30 Contours</span>
+<span class="s1">img2 = image.copy()</span>
+<span class="s1">cv2.drawContours(img2</span><span class="s0">, </span><span class="s1">cnts</span><span class="s0">, </span><span class="s1">-</span><span class="s4">1</span><span class="s0">, </span><span class="s1">(</span><span class="s4">0</span><span class="s0">, </span><span class="s4">255</span><span class="s0">, </span><span class="s4">0</span><span class="s1">)</span><span class="s0">, </span><span class="s4">3</span><span class="s1">)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;5- Top 30 Contours&quot;</span><span class="s0">, </span><span class="s1">img2)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s3"># loop over our contours to find the best possible approximate contour of number plate</span>
+<span class="s1">count = </span><span class="s4">0</span>
+<span class="s1">idx = </span><span class="s4">7</span>
+<span class="s0">for </span><span class="s1">c </span><span class="s0">in </span><span class="s1">cnts:</span>
+    <span class="s1">peri = cv2.arcLength(c</span><span class="s0">, True</span><span class="s1">)</span>
+    <span class="s1">approx = cv2.approxPolyDP(c</span><span class="s0">, </span><span class="s4">0.02 </span><span class="s1">* peri</span><span class="s0">, True</span><span class="s1">)</span>
+
+    <span class="s0">if </span><span class="s1">len(approx) == </span><span class="s4">4</span><span class="s1">:  </span><span class="s3"># Select the contour with 4 corners</span>
+        <span class="s1">NumberPlateCnt = approx  </span><span class="s3"># This is our approx Number Plate Contour</span>
+
+        <span class="s3"># Crop those contours and store it in Cropped Images folder</span>
+        <span class="s1">x</span><span class="s0">, </span><span class="s1">y</span><span class="s0">, </span><span class="s1">w</span><span class="s0">, </span><span class="s1">h = cv2.boundingRect(c)  </span><span class="s3"># This will find out co-ord for plate</span>
+        <span class="s1">new_img = gray[y:y + h</span><span class="s0">, </span><span class="s1">x:x + w]  </span><span class="s3"># Create new image</span>
+        <span class="s1">cv2.imwrite(</span><span class="s2">'cropped imaage/' </span><span class="s1">+ str(idx) + </span><span class="s2">'.png'</span><span class="s0">, </span><span class="s1">new_img)  </span><span class="s3"># Store new image</span>
+        <span class="s1">idx += </span><span class="s4">1</span>
+
+        <span class="s0">break</span>
+
+<span class="s3"># Drawing the selected contour on the original image</span>
+<span class="s3"># print(NumberPlateCnt)</span>
+<span class="s1">cv2.drawContours(image</span><span class="s0">, </span><span class="s1">[NumberPlateCnt]</span><span class="s0">, </span><span class="s1">-</span><span class="s4">1</span><span class="s0">, </span><span class="s1">(</span><span class="s4">0</span><span class="s0">, </span><span class="s4">255</span><span class="s0">, </span><span class="s4">0</span><span class="s1">)</span><span class="s0">, </span><span class="s4">3</span><span class="s1">)</span>
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;Final Image With Number Plate Detected&quot;</span><span class="s0">, </span><span class="s1">image)</span>
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)</span>
+
+<span class="s1">Cropped_img_loc = </span><span class="s2">'cropped imaage/7.png'</span>
+
+<span class="s1">cv2.imshow(</span><span class="s2">&quot;Cropped Image &quot;</span><span class="s0">, </span><span class="s1">cv2.imread(Cropped_img_loc))</span>
+
+<span class="s3"># Use tesseract to covert image into string</span>
+<span class="s1">text = pytesseract.image_to_string(Cropped_img_loc</span><span class="s0">, </span><span class="s1">lang=</span><span class="s2">'eng'</span><span class="s1">)</span>
+<span class="s1">print(</span><span class="s2">&quot;Number is :&quot;</span><span class="s0">, </span><span class="s1">text)</span>
+
+<span class="s1">cv2.waitKey(</span><span class="s4">0</span><span class="s1">)  </span><span class="s3"># Wait for user input before closing the images displayed</span></pre>
+</body>
+</html>
